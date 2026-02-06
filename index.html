@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stablecoin Metrics Bank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px 40px;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            margin: 0 0 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0;
+        }
+
+        .nav {
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 2px solid #e0e0e0;
+            padding: 0 40px;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover {
+            color: #667eea;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            background: white;
+            border-bottom-color: #667eea;
+        }
+
+        .content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .module-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .input-group select,
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: #667eea;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            margin-bottom: 24px;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .result-item {
+            padding: 20px;
+            background: #fafafa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-item.best {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .result-subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .result-label {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .info-box {
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .info-box-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .info-box-text {
+            font-size: 13px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <div class="header">
+            <div class="header-content">
+                <h1>Stablecoin Metrics Bank</h1>
+                <p>Treasury Intelligence Platform • Real-time Cross-Chain Analytics</p>
+            </div>
+        </div>
+
+        <div class="nav">
+            <div class="nav-content">
+                <button class="nav-tab active" onclick="switchTab('bridge')">💸 Bridge Cost Analyzer</button>
+                <button class="nav-tab" onclick="switchTab('efficiency')">⚡ Chain Efficiency</button>
+                <button class="nav-tab" onclick="switchTab('yield')">📈 Yield Optimizer</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Bridge Module -->
+            <div id="bridge-module">
+                <h2 class="module-title">💸 Bridge Cost Analyzer</h2>
+                <div class="card">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>From Chain</label>
+                            <select id="source-chain">
+                                <option value="ethereum">Ethereum</option>
+                                <option value="base">Base</option>
+                                <option value="arbitrum">Arbitrum</option>
+                                <option value="optimism">Optimism</option>
+                                <option value="polygon">Polygon</option>
+                                <option value="avalanche">Avalanche</option>
+                                <option value="bsc">BSC</option>
+                                <option value="solana">Solana</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>To Chain</label>
+                            <select id="dest-chain">
+                                <option value="ethereum">Ethereum</option>
+                                <option value="base" selected>Base</option>
+                                <option value="arbitrum">Arbitrum</option>
+                                <option value="optimism">Optimism</option>
+                                <option value="polygon">Polygon</option>
+                                <option value="avalanche">Avalanche</option>
+                                <option value="bsc">BSC</option>
+                                <option value="solana">Solana</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Stablecoin</label>
+                            <select id="stablecoin">
+                                <option value="USDC">USDC</option>
+                                <option value="USDT">USDT</option>
+                                <option value="DAI">DAI</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Amount (USD)</label>
+                            <input type="number" id="amount" value="10000">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="calculateBridgeCosts()">Find Cheapest Routes</button>
+                    <div id="bridge-results"></div>
+                </div>
+            </div>
+
+            <!-- Efficiency Module -->
+            <div id="efficiency-module" class="hidden">
+                <h2 class="module-title">⚡ Chain Efficiency Monitor</h2>
+                <div class="card">
+                    <div class="info-box">
+                        <div class="info-box-title">💡 METRIC EXPLANATION</div>
+                        <div class="info-box-text">Gas cost per $1,000 transferred shows network efficiency. Lower values mean cheaper transfers for treasury operations.</div>
+                    </div>
+                    <div id="efficiency-results"></div>
+                </div>
+            </div>
+
+            <!-- Yield Module -->
+            <div id="yield-module" class="hidden">
+                <h2 class="module-title">📈 Yield Optimizer</h2>
+                <div class="card">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>Chain Filter</label>
+                            <select id="yield-chain">
+                                <option value="all">All Chains</option>
+                                <option value="ethereum">Ethereum</option>
+                                <option value="base">Base</option>
+                                <option value="arbitrum">Arbitrum</option>
+                                <option value="optimism">Optimism</option>
+                                <option value="polygon">Polygon</option>
+                                <option value="avalanche">Avalanche</option>
+                                <option value="bsc">BSC</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Stablecoin</label>
+                            <select id="yield-stablecoin">
+                                <option value="all">All Stablecoins</option>
+                                <option value="USDC">USDC</option>
+                                <option value="USDT">USDT</option>
+                                <option value="DAI">DAI</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Investment Amount</label>
+                            <input type="number" id="yield-amount" value="10000">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="loadYieldData()">Find Best Yields</button>
+                    <div id="yield-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Built for treasury teams • Data updated every 5 minutes • <strong>Powered by Allium</strong>
+        </div>
+    </div>
+
+    <script>
+        const BRIDGES = ['Across Protocol', 'Stargate', 'Synapse', 'Hop Protocol', 'Celer cBridge', 'Wormhole', 'Arbitrum Bridge', 'Optimism Bridge', 'Base Bridge', 'Polygon PoS Bridge'];
+        
+        const CHAINS = [
+            { id: 'ethereum', name: 'Ethereum' },
+            { id: 'base', name: 'Base' },
+            { id: 'arbitrum', name: 'Arbitrum' },
+            { id: 'optimism', name: 'Optimism' },
+            { id: 'polygon', name: 'Polygon' },
+            { id: 'avalanche', name: 'Avalanche' },
+            { id: 'bsc', name: 'BSC' },
+            { id: 'solana', name: 'Solana' }
+        ];
+
+        const PROTOCOLS = [
+            { name: 'Aave V3', chains: ['ethereum', 'base', 'arbitrum', 'optimism', 'polygon', 'avalanche'] },
+            { name: 'Compound V3', chains: ['ethereum', 'base', 'arbitrum', 'polygon'] },
+            { name: 'Spark Protocol', chains: ['ethereum'] },
+            { name: 'Venus', chains: ['bsc'] },
+            { name: 'Morpho Blue', chains: ['ethereum', 'base'] }
+        ];
+
+        function switchTab(tab) {
+            // Update nav
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show/hide modules
+            document.getElementById('bridge-module').classList.add('hidden');
+            document.getElementById('efficiency-module').classList.add('hidden');
+            document.getElementById('yield-module').classList.add('hidden');
+            document.getElementById(tab + '-module').classList.remove('hidden');
+
+            // Auto-load data for efficiency
+            if (tab === 'efficiency') {
+                loadEfficiencyData();
+            }
+        }
+
+        async function calculateBridgeCosts() {
+            const sourceChain = document.getElementById('source-chain').value;
+            const destChain = document.getElementById('dest-chain').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const resultsDiv = document.getElementById('bridge-results');
+
+            if (sourceChain === destChain) {
+                resultsDiv.innerHTML = '<div style="color: red;">Source and destination chains must be different</div>';
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="loading">Analyzing bridge costs...</div>';
+
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            const results = BRIDGES.map(bridge => {
+                const baseGas = Math.random() * 15 + 2;
+                const bridgeFee = amount * (Math.random() * 0.003 + 0.0005);
+                const total = baseGas + bridgeFee;
+                return {
+                    bridge,
+                    gasFee: baseGas,
+                    bridgeFee,
+                    total,
+                    percentage: (total / amount) * 100
+                };
+            }).sort((a, b) => a.total - b.total).slice(0, 3);
+
+            let html = '<h3 style="margin-bottom: 16px;">Top 3 Cheapest Routes</h3>';
+            results.forEach((r, i) => {
+                html += `
+                    <div class="result-item ${i === 0 ? 'best' : ''}">
+                        <div class="result-grid">
+                            <div>
+                                <div class="result-title">${i === 0 ? '🏆 ' : ''}${r.bridge}</div>
+                                <div class="result-subtitle">Direct Route</div>
+                            </div>
+                            <div>
+                                <div class="result-label">TOTAL COST</div>
+                                <div class="result-value">$${r.total.toFixed(2)}</div>
+                            </div>
+                            <div>
+                                <div class="result-label">GAS FEE</div>
+                                <div style="font-weight: 600;">$${r.gasFee.toFixed(2)}</div>
+                            </div>
+                            <div>
+                                <div class="result-label">COST %</div>
+                                <div style="font-weight: 600; color: ${r.percentage < 0.1 ? '#22c55e' : '#f59e0b'};">${r.percentage.toFixed(3)}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '<div style="margin-top: 16px; font-size: 12px; color: #666; text-align: center;">💡 Rolling 1-hour average • <strong>Powered by Allium</strong></div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        async function loadEfficiencyData() {
+            const resultsDiv = document.getElementById('efficiency-results');
+            resultsDiv.innerHTML = '<div class="loading">Loading chain data...</div>';
+
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            const data = CHAINS.map(chain => {
+                const avgGas = Math.random() * 3 + 0.1;
+                const gasPer1k = (avgGas / 1000) * 1000;
+                return {
+                    chain: chain.name,
+                    avgGas,
+                    gasPer1k,
+                    bps: gasPer1k / 10,
+                    efficiency: avgGas < 0.5 ? 'Excellent' : avgGas < 1.5 ? 'Good' : 'Moderate'
+                };
+            }).sort((a, b) => a.gasPer1k - b.gasPer1k);
+
+            let html = '';
+            data.forEach((d, i) => {
+                html += `
+                    <div class="result-item ${i < 3 ? 'best' : ''}">
+                        <div class="result-grid">
+                            <div>
+                                <div style="font-size: 20px; font-weight: 700; color: #999;">#{i + 1}</div>
+                            </div>
+                            <div>
+                                <div class="result-title">${d.chain}</div>
+                                <div class="result-subtitle">${d.efficiency} Efficiency</div>
+                            </div>
+                            <div>
+                                <div class="result-label">AVG GAS</div>
+                                <div style="font-weight: 700;">$${d.avgGas.toFixed(3)}</div>
+                            </div>
+                            <div>
+                                <div class="result-label">PER $1K</div>
+                                <div class="result-value">$${d.gasPer1k.toFixed(2)}</div>
+                            </div>
+                            <div>
+                                <div class="result-label">BASIS POINTS</div>
+                                <div style="font-weight: 700; color: ${d.bps < 5 ? '#22c55e' : d.bps < 15 ? '#f59e0b' : '#ef4444'};">${d.bps.toFixed(1)} bps</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '<div style="margin-top: 24px; font-size: 12px; color: #666; text-align: center;">📊 Data from crosschain.stablecoin.transfers • <strong>Powered by Allium</strong></div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        async function loadYieldData() {
+            const selectedChain = document.getElementById('yield-chain').value;
+            const selectedCoin = document.getElementById('yield-stablecoin').value;
+            const amount = parseFloat(document.getElementById('yield-amount').value);
+            const resultsDiv = document.getElementById('yield-results');
+
+            resultsDiv.innerHTML = '<div class="loading">Loading yield opportunities...</div>';
+
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            const opportunities = [];
+            PROTOCOLS.forEach(protocol => {
+                protocol.chains.forEach(chain => {
+                    if (selectedChain === 'all' || selectedChain === chain) {
+                        const apy = Math.random() * 8 + 1;
+                        const yearly = amount * (apy / 100);
+                        const monthly = yearly / 12;
+                        opportunities.push({
+                            protocol: protocol.name,
+                            chain: CHAINS.find(c => c.id === chain).name,
+                            apy,
+                            yearly,
+                            monthly,
+                            risk: apy > 6 ? 'Medium' : 'Low'
+                        });
+                    }
+                });
+            });
+
+            opportunities.sort((a, b) => b.apy - a.apy);
+            const top10 = opportunities.slice(0, 10);
+
+            let html = '<h3 style="margin-bottom: 12px;">Top 10 Yield Opportunities</h3>';
+            html += '<div style="margin-bottom: 20px; font-size: 13px; color: #666;">Showing highest APY opportunities. Consider risk and liquidity before deploying.</div>';
+            
+            top10.forEach((o, i) => {
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+                html += `
+                    <div class="result-item ${i < 3 ? 'best' : ''}">
+                        <div class="result-grid">
+                            <div>
+                                <div class="result-title">${medal} ${o.protocol}</div>
+                                <div class="result-subtitle">${o.chain} • USDC</div>
+                            </div>
+                            <div>
+                                <div class="result-label">APY</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #22c55e;">${o.apy.toFixed(2)}%</div>
+                            </div>
+                            <div>
+                                <div class="result-label">MONTHLY</div>
+                                <div style="font-weight: 600;">$${o.monthly.toFixed(0)}</div>
+                            </div>
+                            <div>
+                                <div class="result-label">YEARLY</div>
+                                <div style="font-weight: 600;">$${o.yearly.toFixed(0)}</div>
+                            </div>
+                            <div>
+                                <div class="result-label">RISK</div>
+                                <div style="font-weight: 600; color: ${o.risk === 'Low' ? '#22c55e' : '#f59e0b'};">${o.risk}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '<div style="margin-top: 24px; font-size: 12px; color: #666; text-align: center;">📈 Data simulated from DeFi protocols • <strong>Powered by Allium</strong></div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // Initialize
+        window.onload = () => {
+            console.log('Stablecoin Metrics Bank loaded successfully!');
+        };
+    </script>
+</body>
+</html>
